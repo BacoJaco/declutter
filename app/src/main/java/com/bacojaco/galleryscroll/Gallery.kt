@@ -27,6 +27,7 @@ class Gallery(private val context: Context) {
         val columns = arrayOf(
             FileColumns._ID, FileColumns.MEDIA_TYPE, FileColumns.SIZE, FileColumns.DATE_TAKEN,
             FileColumns.DATE_MODIFIED, FileColumns.RELATIVE_PATH, FileColumns.DURATION,
+            FileColumns.DISPLAY_NAME,
         )
         val types = "${FileColumns.MEDIA_TYPE} IN (${FileColumns.MEDIA_TYPE_IMAGE}, ${FileColumns.MEDIA_TYPE_VIDEO})"
         val uri = MediaStore.Files.getContentUri(MediaStore.VOLUME_EXTERNAL)
@@ -35,6 +36,7 @@ class Gallery(private val context: Context) {
                 while (it.moveToNext()) {
                     val folder = it.getString(5).orEmpty()
                     val taken = it.getLong(3)
+                    val named = if (taken > 0) null else dateFromName(it.getString(7).orEmpty())
                     add(Media(
                         id = it.getLong(0),
                         kind = when {
@@ -43,8 +45,8 @@ class Gallery(private val context: Context) {
                             else -> Kind.PHOTO
                         },
                         size = it.getLong(2),
-                        date = if (taken > 0) taken else it.getLong(4) * 1000,
-                        dateIsExact = taken > 0,
+                        date = if (taken > 0) taken else named?.first ?: (it.getLong(4) * 1000),
+                        dateIsExact = taken > 0 || named?.second == true,
                         folder = folder,
                         duration = it.getLong(6),
                     ))

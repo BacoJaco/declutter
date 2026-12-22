@@ -5,6 +5,8 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.time.Instant
+import java.time.ZoneOffset
 import kotlin.random.Random
 
 class FeedLogicTest {
@@ -59,6 +61,17 @@ class FeedLogicTest {
         assertEquals(TrashBatch(listOf(photo(1)), false), queue.start())
         queue.finish()
         assertFalse(1L in queue)
+    }
+
+    @Test fun datesAreReadFromNames() {
+        fun read(name: String) = dateFromName(name, ZoneOffset.UTC)?.let { (ms, exact) -> Instant.ofEpochMilli(ms).toString() to exact }
+        val full = "2021-03-14T15:30:12Z" to true
+        assertEquals(full, read("20210314_153012.jpg"))
+        assertEquals(full, read("Screenshot_20210314_153012_Chrome.jpg"))
+        assertEquals(full, read("PXL_20210314_153012345.jpg"))
+        assertEquals("2021-03-14T12:00:00Z" to false, read("IMG-20210314-WA0001.jpg"))
+        assertNull(read("20219914_153012.jpg"))
+        assertNull(read("holiday.jpg"))
     }
 
     @Test fun sizesAreReadable() {

@@ -1,5 +1,8 @@
 package com.bacojaco.galleryscroll
 
+import java.time.DateTimeException
+import java.time.LocalDateTime
+import java.time.ZoneId
 import java.util.Locale
 import kotlin.math.pow
 import kotlin.math.sqrt
@@ -24,6 +27,23 @@ data class Entry(val items: List<Media>) {
     val key get() = items.first().id
     val size get() = items.sumOf { it.size }
     val isCluster get() = items.size > 1
+}
+
+private val DATE_IN_NAME = Regex("""(?<!\d)(20\d\d)(\d\d)(\d\d)(?:[_-]?(\d\d)(\d\d)(\d\d))?""")
+
+/**
+ * Reads the date from names like 20210314_153012.jpg. Android has no capture date
+ * for photos that don't record a time zone. The flag is false when there is no time.
+ */
+fun dateFromName(name: String, zone: ZoneId = ZoneId.systemDefault()): Pair<Long, Boolean>? {
+    val parts = DATE_IN_NAME.find(name)?.groupValues?.drop(1)?.map { it.toIntOrNull() } ?: return null
+    val hasTime = parts[3] != null
+    return try {
+        val date = LocalDateTime.of(parts[0]!!, parts[1]!!, parts[2]!!, parts[3] ?: 12, parts[4] ?: 0, parts[5] ?: 0)
+        date.atZone(zone).toInstant().toEpochMilli() to hasTime
+    } catch (_: DateTimeException) {
+        null
+    }
 }
 
 private const val CLUSTER_GAP_MS = 3_000L

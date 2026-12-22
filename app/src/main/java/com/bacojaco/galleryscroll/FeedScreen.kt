@@ -62,6 +62,10 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
 import java.text.DateFormat
@@ -70,8 +74,9 @@ import java.util.Date
 private const val SCRUBBER_FROM_MS = 30_000L
 
 @Composable
-fun FeedScreen(model: FeedModel, inFront: Boolean) {
+fun FeedScreen(model: FeedModel) {
     val context = LocalContext.current
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
     val player = remember { VideoPlayer(context.applicationContext) }
     DisposableEffect(player) { onDispose { player.release() } }
 
@@ -85,7 +90,16 @@ fun FeedScreen(model: FeedModel, inFront: Boolean) {
     val video = entry?.items?.first()?.takeIf { it.kind == Kind.VIDEO }
 
     LaunchedEffect(video) { player.open(video?.uri) }
-    LaunchedEffect(menuOpen, inFront) { player.allow(!menuOpen && inFront) }
+    // Listens directly, because Compose stops updating once the app is hidden.
+    DisposableEffect(lifecycle, menuOpen) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_START) player.allow(!menuOpen)
+            if (event == Lifecycle.Event.ON_STOP) player.allow(false)
+        }
+        lifecycle.addObserver(observer)
+        player.allow(!menuOpen && lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED))
+        onDispose { lifecycle.removeObserver(observer) }
+    }
     LaunchedEffect(model.queue) { model.prepareNext() }
 
     // Android briefly takes over the screen for a trash request, which would cut off
@@ -93,10 +107,13 @@ fun FeedScreen(model: FeedModel, inFront: Boolean) {
     val launcher = rememberLauncherForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) {
         model.onTrashResult(it.resultCode == android.app.Activity.RESULT_OK)
     }
-    LaunchedEffect(model.trashVersion, touches, touching, inFront) {
-        if (touching || !inFront) return@LaunchedEffect
-        delay(1000)
-        model.nextTrashRequest()?.let { launcher.launch(IntentSenderRequest.Builder(it).build()) }
+    LaunchedEffect(model.trashVersion, touches, touching) {
+        if (touching) return@LaunchedEffect
+        // Only while the app is in front, since Android refuses requests from the background.
+        lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+            delay(1000)
+            model.nextTrashRequest()?.let { launcher.launch(IntentSenderRequest.Builder(it).build()) }
+        }
     }
 
     BackHandler(menuOpen) { menuOpen = false }
@@ -156,7 +173,10 @@ fun FeedScreen(model: FeedModel, inFront: Boolean) {
 
         if (fast) Label("2x", Modifier.align(Alignment.TopCenter).padding(top = 100.dp))
         if (!model.swipedOnce && entry != null) {
-            Label("Left removes. Right keeps. Up skips.", Modifier.align(Alignment.BottomCenter).padding(bottom = 92.dp))
+            // Clusters have their button at the bottom, so the hint goes above.
+            val place = if (entry.isCluster) Modifier.align(Alignment.TopCenter).padding(top = 116.dp)
+            else Modifier.align(Alignment.BottomCenter).padding(bottom = 92.dp)
+            Label("Left removes. Right keeps. Up skips.", place)
         }
 
         AnimatedVisibility(menuOpen, enter = fadeIn(), exit = fadeOut()) {

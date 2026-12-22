@@ -31,7 +31,6 @@ class MainActivity : ComponentActivity() {
     private var canRead by mutableStateOf(false)
     private var canManage by mutableStateOf(false)
     private var skippedManage by mutableStateOf(false)
-    private var inFront by mutableStateOf(false)
 
     private val askToRead = registerForActivityResult(RequestMultiplePermissions()) {
         checkAccess()
@@ -57,6 +56,7 @@ class MainActivity : ComponentActivity() {
             MaterialTheme(darkColorScheme(
                 primary = Color.White, onPrimary = Color.Black,
                 background = Color.Black, surface = Color.Black, onSurface = Color.White,
+                secondaryContainer = Color(0xFF444444),
             )) {
                 Surface {
                     when {
@@ -77,7 +77,7 @@ class MainActivity : ComponentActivity() {
                                 getPreferences(MODE_PRIVATE).edit().putBoolean("skippedManage", true).apply()
                             },
                         )
-                        else -> FeedScreen(model, inFront)
+                        else -> FeedScreen(model)
                     }
                 }
             }
@@ -96,12 +96,10 @@ class MainActivity : ComponentActivity() {
         val couldRead = canRead
         checkAccess()
         if (couldRead && canRead) model.onStart()
-        inFront = true
     }
 
     override fun onStop() {
         super.onStop()
-        inFront = false
         model.onStop()
     }
 }
