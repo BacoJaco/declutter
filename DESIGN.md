@@ -33,6 +33,8 @@ Main goal: free up space. Target phone: Galaxy S23, Android 17.
 
 ## Menu
 
+One scrolling page:
+
 - Stats
 - Mode: Shuffle, Biggest first
 - Filter: everything, photos, videos, screenshots
