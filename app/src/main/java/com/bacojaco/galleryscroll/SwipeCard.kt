@@ -108,16 +108,17 @@ fun SwipeCard(
                     val change = event.changes.firstOrNull { it.id == down.id } ?: break
                     if (change.isConsumed) break
                     drag = change.position - down.position
-                    if (!change.pressed) {
-                        released = true
-                        break
-                    }
-                    tracker.addPosition(change.uptimeMillis, change.position)
+                    // Measured before checking for release: a quick flick can be all in the last event.
                     if (!moved && drag.getDistance() > viewConfiguration.touchSlop) moved = true
                     if (moved && !held) {
                         offset = Offset(start.x + drag.x, min(0f, start.y + drag.y))
                         change.consume()
                     }
+                    if (!change.pressed) {
+                        released = true
+                        break
+                    }
+                    tracker.addPosition(change.uptimeMillis, change.position)
                 }
             } finally {
                 if (held) hold(false)
