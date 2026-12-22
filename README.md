@@ -1,4 +1,4 @@
-# Gallery Scroll
+# Declutter
 
 An Android app for scrolling your gallery in random order and keeping or
 removing each photo and video.

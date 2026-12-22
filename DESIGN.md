@@ -3,8 +3,6 @@
 Scroll the phone's gallery in random order and keep or remove each item.
 Main goal: free up space. Target phone: Galaxy S23, Android 17.
 
-"Gallery Scroll" is a working name.
-
 ## Feed
 
 - The app opens straight into the feed.
@@ -65,5 +63,4 @@ The app never empties the trash. That is done by hand in the gallery app.
 
 ## Open
 
-- App name
 - Check that items trashed by the app show up in Samsung Gallery's trash

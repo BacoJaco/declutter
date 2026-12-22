@@ -11,5 +11,5 @@ dependencyResolutionManagement {
         mavenCentral()
     }
 }
-rootProject.name = "gallery-scroll"
+rootProject.name = "declutter"
 include(":app")
