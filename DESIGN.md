@@ -11,6 +11,7 @@ Main goal: free up space. Target phone: Galaxy S23, Android 17.
 - Swipe left: move to Android's trash. No review step, no prompt.
 - Swipe right: keep. The item stays hidden until kept items are reset.
 - Swipe up: skip. The item returns in a later session. No nagging.
+- A new session starts after 30 minutes away.
 - Undo: restores the last swipe; tap again to step further back.
 - The item follows the finger and tilts, with a red or green tint and a light
   vibration when the swipe commits.
@@ -49,13 +50,20 @@ One scrolling page:
 - Keep rate for photos, videos and screenshots
 - Space saved expressed as a number of photos
 
+## Look
+
+Pure black and minimal.
+
 ## Trash
+
+Removals are sent to Android's trash after a one second pause in touches, because
+Android briefly takes over the screen for each request. If the app closes first,
+they are sent the next time it opens. The media management permission removes
+Android's confirmation popup.
 
 The app never empties the trash. That is done by hand in the gallery app.
 
 ## Open
 
 - App name
-- Visual style (prototype uses pure black and minimal)
 - Check that items trashed by the app show up in Samsung Gallery's trash
-- Check that the media management permission removes the popup on each swipe
