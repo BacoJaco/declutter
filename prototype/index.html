@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Gallery Scroll prototype</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="phone">
+  <div id="stage"></div>
+
+  <header id="top" class="chrome">
+    <div>
+      <div id="date"></div>
+      <div id="size"></div>
+    </div>
+    <button id="open-menu" aria-label="Menu">
+      <svg viewBox="0 0 24 24"><path d="M4 8h16M4 16h16"/></svg>
+    </button>
+  </header>
+
+  <footer id="bottom" class="chrome">
+    <button id="undo" aria-label="Undo last swipe">
+      <svg viewBox="0 0 24 24"><path d="M9 5 4 10l5 5M4 10h10a6 6 0 0 1 0 12h-3"/></svg>
+    </button>
+    <input id="scrubber" type="range" min="0" step="0.1" aria-label="Video position" hidden>
+  </footer>
+
+  <div id="speed" hidden>2x</div>
+  <p id="hint">Left removes. Right keeps. Up skips.</p>
+
+  <section id="menu" aria-label="Menu" hidden>
+    <button id="close-menu" aria-label="Close menu">
+      <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>
+    </button>
+
+    <div id="saved"></div>
+    <p id="saved-detail"></p>
+
+    <div class="row"><span>Gallery reviewed</span><span id="progress"></span></div>
+    <div id="bar"><div></div></div>
+    <div class="row"><span>Photos kept</span><span id="rate-photo"></span></div>
+    <div class="row"><span>Videos kept</span><span id="rate-video"></span></div>
+    <div class="row"><span>Screenshots kept</span><span id="rate-screenshot"></span></div>
+
+    <h2>Order</h2>
+    <div class="choices" id="mode">
+      <button data-value="shuffle">Shuffle</button>
+      <button data-value="biggest">Biggest first</button>
+    </div>
+
+    <h2>Show</h2>
+    <div class="choices" id="filter">
+      <button data-value="all">Everything</button>
+      <button data-value="photo">Photos</button>
+      <button data-value="video">Videos</button>
+      <button data-value="screenshot">Screenshots</button>
+    </div>
+
+    <h2>Settings</h2>
+    <label class="row">Vibrate on swipe <input id="vibrate" type="checkbox" checked></label>
+    <button id="reset" class="wide"></button>
+  </section>
+</main>
+<script src="library.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
